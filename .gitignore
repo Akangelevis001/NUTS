@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.venv/
+node_modules/
+.env
+instance/*.db
+instance/*.db-*
+ivorynuts/static/uploads/*
+!ivorynuts/static/uploads/.gitkeep
+tools/classes/
+dist/
+.cache/
+.DS_Store
+
+*.zip
+IVORY-NUTS.zip
+
+
+# Documents clients confidentiels (ne pas publier sur GitHub)
+Questionnaire de Cadrage*.pdf
+IDENTITE ET ACTIVITE.docx

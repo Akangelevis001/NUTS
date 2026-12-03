@@ -1,0 +1,51 @@
+# Render.com Blueprint — GitHub -> New -> Blueprint -> choisir ce dépôt.
+# Crée 1 service web Python + 1 base PostgreSQL et relie DATABASE_URL automatiquement.
+# Mot de passe admin : généré par Render (onglet Environment > ADMIN_PASSWORD).
+# Voir DEPLOIEMENT_RENDER.md.
+#
+# Plans gratuits par défaut (test / démonstration). Pour la production :
+#   - web : plan: starter   (plus de mise en veille)
+#   - base : plan: basic-256mb (la base gratuite expire après 30 jours)
+
+services:
+  - type: web
+    name: ivory-nuts
+    runtime: python
+    region: oregon
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 1 --threads 4 --timeout 120 app:app
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: FLASK_DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_USERNAME
+        value: Admin
+      - key: ADMIN_PASSWORD
+        generateValue: true
+      - key: ADMIN_EMAIL
+        value: direction@ivorynuts.ci
+      - key: SHOW_DEMO_CREDENTIALS
+        value: "0"
+      - key: COOKIE_SECURE
+        value: "1"
+      # SITE_URL : facultatif. Sans valeur, l'URL Render (RENDER_EXTERNAL_URL) est utilisée.
+      # Ajoutez SITE_URL=https://www.votredomaine.com si vous branchez un domaine personnalisé.
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ivory-nuts-db
+          property: connectionString
+
+databases:
+  - name: ivory-nuts-db
+    databaseName: ivorynuts
+    user: ivorynuts
+    plan: free
+    region: oregon
